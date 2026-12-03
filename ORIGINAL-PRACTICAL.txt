@@ -1,0 +1,161 @@
+DevOps Project
+
+dev server
+jenkins-master
+jenkins-slave
+
+(AMI:- Ubuntu Server 24.04 LTS (HVM),SSD Volume Type), c7i-flex-large
+
+===================
+
+dev server
+
+cd /root
+
+wget https://www.tooplate.com/zip-templates/2137_barista_cafe.zip
+
+apt-get update -y
+
+apt install unzip -y
+
+unzip 2137_barista_cafe.zip
+
+--------------------------
+
+cd /root/2137_barista_cafe
+
+vim Dockerfile
+
+FROM ubuntu
+RUN apt-get update -y
+RUN apt-get install -y apache2
+COPY . /var/www/html
+CMD ["/usr/sbin/apache2ctl", "-D", "FOREGROUND"]
+
+--------------------------
+
+apt install git -y (optional)
+
+git init
+
+git add *
+
+git commit -m "Initial commit Barista Cafe Website"
+
+git remote add origin https://github.com/<your-username>/webserver-repo.git
+
+git push -u origin master
+
+=================
+
+On Ubuntu_Jenkins_Master
+
+apt update -y
+
+apt install fontconfig openjdk-21-jre -y
+
+wget -O /etc/apt/keyrings/jenkins-keyring.asc https://pkg.jenkins.io/debian-stable/jenkins.io-2026.key
+
+echo "deb [signed-by=/etc/apt/keyrings/jenkins-keyring.asc]" https://pkg.jenkins.io/debian-stable binary/ | sudo tee /etc/apt/sources.list.d/jenkins.list > /dev/null
+
+apt update -y
+
+apt install jenkins -y
+ 
+systemctl start jenkins
+
+vim /etc/sudoers
+jenkins ALL=(ALL) NOPASSWD: ALL
+
+-----------------------
+
+apt install git -y (optional)
+
+apt install docker.io -y
+
+systemctl start docker
+
+systemctl enable docker
+
+=================
+
+On github repo 
+
+Settings ---> add webhook
+
+http://jenkins_public_ip:8080/github-webhook/
+
+=================
+
+create job1 in Jenkins
+
+Freestyle
+
+source code management--> git - add git url
+
+check github hook triger GITScm polling 
+
+Restrict where this project can be run - built-in
+
+Build Step --> Execute Shell
+
+sudo docker rm -f container1 || true
+sudo docker build -t webserver-image .
+sudo docker run -itd --name container1 -p 5000:80 webserver-image
+
+sudo docker build -t webserver-image . 
+build an image from docker file 
+
+access --> http://<Jenkins-Master-Public-IP>:5000
+
+build manually for first time 
+
+=================
+
+Make changes after accessing webserver
+
+vim index.html
+git add *
+git commit -m "Updated index.html"
+git push origin master
+
+Changes will appear in GitHub and git webhook will be triggered. The job will be build automatically and new changes will be reflected on slave. If you want the same changes on master, configure the job and add built-in. 
+
+
+======
+
+create job1 in Jenkins
+
+multiconfiguration
+
+source code management--> git - add git url
+
+check github hook triger GITScm polling 
+
+Configuration Matrix - add matrix - built in, slave
+
+Build Step --> Execute Shell
+
+sudo docker rm -f container1 || true
+sudo docker build -t webserver-image .
+sudo docker run -itd --name container1 -p 5000:80 webserver-image
+
+sudo docker build -t webserver-image . 
+
+build manually for the first time.
+make changes from dev and push to GitHub. New job will be build automatically on both built in and slave
+=================
+
+node 1 (slave)
+
+apt update -y 
+
+apt install fontconfig openjdk-21-jre -y
+
+apt install git -y (optional)
+
+apt install docker.io -y
+
+systemctl start docker
+
+systemctl enable docker

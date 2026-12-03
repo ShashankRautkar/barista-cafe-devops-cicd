@@ -1,0 +1,15 @@
+.git
+.github
+.gitignore
+.dockerignore
+Dockerfile
+README.md
+SETUP.md
+CREDITS.md
+ORIGINAL-PRACTICAL.txt
+deploy.sh
+screenshots/
+*.pem
+*.key
+.env*
+*.zip
